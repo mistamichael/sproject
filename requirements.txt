@@ -1,8 +1,6 @@
 # Rechenkern: CPM, Ressourcenplanung, Simulation, Szenarien, Exporte, MCP-Server
 # (eigenes Paket, https://pypi.org/project/moncapro/)
-# VORÜBERGEHEND die Git-Version: Meilensteine (moncapro.milestones) und schema_version gibt es erst ab 0.2.0.
-# Nach der Veröffentlichung von moncapro 0.2.0 wieder: moncapro[all]>=0.2,<0.3
-moncapro[all] @ git+https://github.com/mistamichael/moncapro.git@main
+moncapro[all]>=0.2,<0.3
 
 # GUI (Dear PyGui-basierter Editor)
 dearpygui>=1.11.0

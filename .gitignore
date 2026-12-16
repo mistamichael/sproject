@@ -170,3 +170,6 @@ cython_debug/
 
 # Versehentliche Windows-Umleitung "> nul" in Git Bash
 nul
+
+/dist
+/build

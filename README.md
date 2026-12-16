@@ -34,7 +34,12 @@ Look at the results without installing anything: [example results](doc/result_ex
 
 ## Quickstart
 
-Requires Python 3.12 or higher.
+**Windows, no Python needed:** download `sproject-windows.zip` from the
+[latest release](https://github.com/mistamichael/sproject/releases/latest), unpack it and run `sproject.exe`
+(working files go to `%LOCALAPPDATA%\sproject`). The *Server* menu needs the source install or
+`pip install "moncapro[all]"` and `moncapro-mcp --http`.
+
+From source: requires Python 3.12 or higher.
 
 sproject is the desktop editor. The calculation core, the command line and the MCP server come from the
 separate package [moncapro](https://github.com/mistamichael/moncapro) and are installed automatically.

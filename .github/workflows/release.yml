@@ -1,0 +1,35 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m PyInstaller packaging/sproject.spec --noconfirm --distpath dist --workpath build
+      - run: Compress-Archive -Path dist/sproject -DestinationPath dist/sproject-windows.zip
+        shell: pwsh
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: dist/sproject-windows.zip
+          generate_release_notes: true
+          # Entwurf: mit "Release immutability" muss die zip vor dem Veröffentlichen angehängt sein.
+          # Danach unter Releases prüfen und von Hand auf "Publish release" klicken.
+          draft: true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        with:
+          name: sproject-windows
+          path: dist/sproject-windows.zip
