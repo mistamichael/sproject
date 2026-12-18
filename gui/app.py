@@ -286,6 +286,7 @@ def _update_server_ui(connected: bool) -> None:
     title = _VIEWPORT_TITLE
     if connected and _server_link is not None:
         title = t("viewport.title_connected", title=_VIEWPORT_TITLE, url=_server_link.url)
+    # Windows zeigt Nicht-ASCII im Fenstertitel falsch an ("–" → "â€“") – Titeltexte daher nur ASCII
     try:
         dpg.set_viewport_title(title)
     except Exception:

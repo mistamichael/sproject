@@ -162,6 +162,7 @@ Datei
 - **Dear PyGui-Tabellen mit `mvTable_SizingStretchProp`:** Dehnbare Spalten brauchen ein festes Gewicht (`init_width_or_weight=1.0`), sonst wandert bei jeder Größenänderung Breite in die letzte Spalte.
 - **Dear PyGui nie aus einem Fremd-Thread ändern:** Der MCP-Client in `ServerLink` läuft im Hintergrund-Thread und liefert nur Futures; DPG-Zugriffe (`sync_to_model`, `apply_external_project`) passieren ausschließlich in `ServerLink.process()` im Hauptthread.
 - **Lokalisierte Windows-Ausgaben:** `netstat` schreibt auf deutschem Windows „ABHÖREN“ statt „LISTEN“ – Ports nicht per `netstat`-Text prüfen, sondern mit `port_in_use()` bzw. `Get-NetTCPConnection`.
+- **Fenstertitel nur ASCII:** `dpg.set_viewport_title()` zeigt unter Windows Sonderzeichen falsch an ("–" → "â€“") – `viewport.*`-Texte ohne Gedankenstrich/Umlaute (`tests/test_server_command.py`).
 - **Headless-Tests rendern nicht:** Ob etwas sichtbar ist (Modals, Layout), nur per Screenshot prüfbar (`dpg.output_frame_buffer()` mit Viewport).
 
 ## Code-Qualität / Linting

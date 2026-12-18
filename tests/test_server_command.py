@@ -28,3 +28,12 @@ def test_frozen_without_moncapro_returns_none(monkeypatch):
     monkeypatch.setattr(server_link.shutil, "which", lambda name: r"C:\Windows\py.exe" if name == "py" else None)
     monkeypatch.setattr(server_link, "_has_moncapro", lambda python: False)
     assert server_command(8765, frozen=True) is None
+
+
+def test_window_title_texts_are_ascii():
+    """Windows zeigt Nicht-ASCII im Fenstertitel falsch an ("–" wird zu "â€“")."""
+    from gui.i18n import _TRANSLATIONS
+    for lang, texts in _TRANSLATIONS.items():
+        for key, text in texts.items():
+            if key.startswith("viewport."):
+                assert text.isascii(), f"{lang}/{key}: {text!r}"
