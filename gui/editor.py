@@ -20,6 +20,7 @@ from typing import Any, Callable, Dict, List, Optional
 import dearpygui.dearpygui as dpg
 
 from gui.components import result_panel
+from gui.components.file_browser import open_file_browser
 from gui.components.sections import OptionalSections
 from gui.components.sidebar import TOGGLE_TAGS
 from gui.components.task_table import rebuild_task_table
@@ -83,6 +84,8 @@ class ProjectEditorApp:
         self.sections = OptionalSections(self)
         self._dirty = False
         self._last_save_path: Optional[Path] = None
+        # Zuletzt gewählter Ordner der Schnell-Exporte im Ergebnis-Tab (Start: $PV_RESULTS)
+        self._last_export_dir: Optional[Path] = None
         # Zählt, wie oft in der GUI ein anderes Projekt geöffnet/angelegt wurde (gui/server_link.py)
         self.project_generation = 0
 
@@ -331,13 +334,39 @@ class ProjectEditorApp:
                                 cfg_dir=get_cfg_dir(), lang=get_language())
         return export_schedule(self.schedule, [fmt], options)[0]
 
+    def export_report_to(self, fmt: str, path: Path) -> Path:
+        """Report im Format fmt unter genau diesem Dateinamen (Endung wie beim Export)."""
+        if self.schedule is None:
+            raise RuntimeError(t("error.no_result"))
+        options = ExportOptions(out_dir=path.parent, file_stem=path.stem,
+                                cfg_dir=get_cfg_dir(), lang=get_language())
+        return export_schedule(self.schedule, [fmt], options)[0]
+
+    def export_project_copy(self, path: Path) -> Path:
+        """Kopie der Projektdatei; Speicherort und Änderungsstatus des Projekts bleiben."""
+        self.sync_to_model()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        save_project(self._require_project(), path)
+        return path
+
+    def _choose_export_file(self, label: str, ext: str, export: Callable[[Path], Path]) -> None:
+        """Datei-Browser für einen Schnell-Export; schreibt nach Bestätigung in die gewählte Datei."""
+        def done(path: Path) -> None:
+            self._last_export_dir = path.parent
+            self._wrap_export(lambda: export(path))
+
+        open_file_browser(callback=done, start_path=self._last_export_dir or get_results_dir(),
+                          title=t("dialog.quick_export_title", format=label), file_ext=ext,
+                          confirm_label=t("fb.save"), default_name=f"{self._file_stem()}{ext}")
+
     def _quick_export_actions(self) -> Dict[str, Callable[[], None]]:
-        """Buttons im Ergebnis-Tab: Export nach $PV_RESULTS."""
+        """Buttons im Ergebnis-Tab: Zieldatei per Datei-Browser wählen (Start: $PV_RESULTS)."""
         def report(fmt: str) -> Callable[[], None]:
-            return lambda: self._wrap_export(lambda: self.export_report(fmt))
+            return lambda: self._choose_export_file(REPORT_FORMATS[fmt], f".{fmt}",
+                                                    lambda path: self.export_report_to(fmt, path))
 
         actions = {f"↓ {REPORT_FORMATS[fmt]}": report(fmt) for fmt in ("md", "xlsx", "txt")}
-        actions["↓ JSON"] = lambda: self._wrap_export(lambda: self.export_project_json(get_results_dir()))
+        actions["↓ JSON"] = lambda: self._choose_export_file("JSON", ".json", self.export_project_copy)
         actions[f"↗ {t('result.open_charts')}"] = self.open_charts_in_browser
         actions[t("result.save_baseline")] = self.save_baseline
         return actions

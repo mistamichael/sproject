@@ -15,6 +15,7 @@ from typing import Callable, Optional
 import dearpygui.dearpygui as dpg
 
 from gui.gui_config import load_gui_config
+from gui.i18n import t
 
 _CFG = load_gui_config()
 _COL = _CFG.section("colors")
@@ -38,10 +39,14 @@ class _FileBrowser:
         start_path: Path,
         title: str,
         file_ext: str,
+        confirm_label: str = "",
+        default_name: str = "",
     ) -> None:
         self.callback    = callback
         self.ext         = file_ext.lower()
         self.title       = title
+        self.confirm_label = confirm_label or t("fb.open")
+        self.default_name  = default_name
         # Startpfad: immer ein Verzeichnis
         p = start_path.resolve()
         self.current_dir = p if p.is_dir() else p.parent
@@ -122,7 +127,7 @@ class _FileBrowser:
 
         if not dirs and not files and parent == self.current_dir:
             dpg.add_text(
-                "(Verzeichnis ist leer)",
+                t("fb.empty"),
                 parent=_LIST_TAG,
                 color=_COL.get("empty_text", (140, 140, 150)),
             )
@@ -187,17 +192,17 @@ class _FileBrowser:
         ):
             # ── Pfad-Zeile ──────────────────────────────────────────────
             with dpg.group(horizontal=True):
-                dpg.add_text("Pfad:", color=_COL.get("path_label", (180, 180, 200)))
+                dpg.add_text(t("fb.path"), color=_COL.get("path_label", (180, 180, 200)))
                 dpg.add_input_text(
                     tag=_PATH_TAG,
                     default_value=str(self.current_dir),
                     width=-60,
-                    hint="Verzeichnispfad",
+                    hint=t("fb.path_hint"),
                     on_enter=True,
                     callback=lambda s, v: self._navigate_from_input(v),
                 )
                 dpg.add_button(
-                    label="↑ Hoch",
+                    label=t("fb.up"),
                     width=55,
                     callback=lambda: self._navigate(self.current_dir.parent),
                 )
@@ -212,12 +217,12 @@ class _FileBrowser:
 
             # ── Dateiname-Eingabe ────────────────────────────────────────
             with dpg.group(horizontal=True):
-                dpg.add_text("Dateiname:", color=_COL.get("path_label", (180, 180, 200)))
+                dpg.add_text(t("fb.filename"), color=_COL.get("path_label", (180, 180, 200)))
                 dpg.add_input_text(
                     tag=_NAME_TAG,
-                    default_value="",
+                    default_value=self.default_name,
                     width=-1,
-                    hint="Datei auswählen oder Namen eingeben …",
+                    hint=t("fb.filename_hint"),
                     on_enter=True,
                     callback=lambda s, v: self._confirm(),
                 )
@@ -227,14 +232,14 @@ class _FileBrowser:
             # ── Aktions-Buttons (doppelte Höhe) ─────────────────────────
             with dpg.group(horizontal=True):
                 dpg.add_button(
-                    label="  Öffnen  ",
+                    label=f"  {self.confirm_label}  ",
                     height=_BTN_H,
                     width=_BTN_W,
                     callback=lambda: self._confirm(),
                 )
                 dpg.add_spacer(width=12)
                 dpg.add_button(
-                    label="  Abbrechen  ",
+                    label=f"  {t('button.cancel')}  ",
                     height=_BTN_H,
                     width=_BTN_W,
                     callback=lambda: self._cancel(),
@@ -253,6 +258,8 @@ def open_file_browser(
     start_path: Optional[Path] = None,
     title: str = "Datei öffnen",
     file_ext: str = ".json",
+    confirm_label: str = "",
+    default_name: str = "",
 ) -> None:
     """
     Öffnet den Datei-Browser-Dialog.
@@ -262,10 +269,14 @@ def open_file_browser(
         start_path: Startverzeichnis (default: CWD).
         title:      Fenstertitel.
         file_ext:   Dateiendung-Filter (z.B. ".json", "" = alle).
+        confirm_label: Beschriftung des Bestätigen-Buttons (default: „Öffnen“).
+        default_name:  Vorbelegter Dateiname (z.B. beim Speichern/Exportieren).
     """
     _FileBrowser(
         callback=callback,
         start_path=(start_path or Path.cwd()),
         title=title,
         file_ext=file_ext,
+        confirm_label=confirm_label,
+        default_name=default_name,
     )

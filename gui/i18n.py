@@ -73,6 +73,15 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "dialog.about_examples": "Beispiele: examples",
         "dialog.about_close": "Schließen",
         "dialog.open_title": "Projekt öffnen",
+        "dialog.quick_export_title": "{format} exportieren",
+        "fb.open": "Öffnen",
+        "fb.save": "Speichern",
+        "fb.path": "Pfad:",
+        "fb.path_hint": "Verzeichnispfad",
+        "fb.up": "↑ Hoch",
+        "fb.filename": "Dateiname:",
+        "fb.filename_hint": "Datei auswählen oder Namen eingeben …",
+        "fb.empty": "(Verzeichnis ist leer)",
 
         # ── Status ────────────────────────────────────────────────────────
         "status.new_project": "Neues Projekt erstellt: {name}",
@@ -399,6 +408,15 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "dialog.about_examples": "Examples: examples",
         "dialog.about_close": "Close",
         "dialog.open_title": "Open project",
+        "dialog.quick_export_title": "Export {format}",
+        "fb.open": "Open",
+        "fb.save": "Save",
+        "fb.path": "Path:",
+        "fb.path_hint": "Directory path",
+        "fb.up": "↑ Up",
+        "fb.filename": "File name:",
+        "fb.filename_hint": "Select a file or enter a name …",
+        "fb.empty": "(Directory is empty)",
 
         # ── Status ────────────────────────────────────────────────────────
         "status.new_project": "New project created: {name}",
