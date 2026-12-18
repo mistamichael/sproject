@@ -37,8 +37,9 @@ Ergebnisse ohne Installation ansehen: [Beispielergebnisse](doc/result_examples/R
 
 **Windows, ohne Python:** `sproject-windows.zip` aus dem
 [neuesten Release](https://github.com/mistamichael/sproject/releases/latest) laden, entpacken und `sproject.exe`
-starten (Arbeitsdateien unter `%LOCALAPPDATA%\sproject`). Projekte mit Claude aufbauen:
-[KI mit der Windows-Version](doc/de/ki-mit-windows-version.md) – `moncapro` installieren, Server starten, verbinden.
+starten (Arbeitsdateien unter `%LOCALAPPDATA%\sproject`). Projekte mit Claude oder einem anderen
+MCP-fähigen KI-Assistenten aufbauen: [KI mit der Windows-Version](doc/de/ki-mit-windows-version.md) –
+`install_moncapro.bat` starten, Server starten, verbinden.
 
 Aus dem Quellcode: Python 3.12 oder höher.
 

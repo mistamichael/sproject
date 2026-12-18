@@ -17,6 +17,10 @@ if errorlevel 1 ( popd & exit /b 1 )
 ".venv\Scripts\python.exe" -m PyInstaller packaging\sproject.spec --noconfirm --distpath dist --workpath build
 if errorlevel 1 ( popd & exit /b 1 )
 
+REM Installationsskripte fuer den moncapro-Server neben sproject.exe
+copy /y packaging\install_moncapro.bat dist\sproject\ >nul
+copy /y packaging\install_moncapro.ps1 dist\sproject\ >nul
+
 powershell -NoProfile -Command "Compress-Archive -Path dist\sproject -DestinationPath dist\sproject-windows.zip -Force"
 echo Fertig: %PROJECT%\dist\sproject-windows.zip
 popd

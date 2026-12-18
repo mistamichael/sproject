@@ -26,12 +26,14 @@ Projektwechsel (das ganze Projekt wird ersetzt):
 import asyncio
 import json
 import os
+import shutil
 import subprocess
+import sys
 import threading
 import time
 from concurrent.futures import Future
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Dict, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple
 
 import dearpygui.dearpygui as dpg
 
@@ -42,6 +44,44 @@ from moncapro.mcp.server import SERVER_NAME, port_in_use
 
 # Projektordner von sproject (hier liegen bin/mcp_server.*)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Installationsskript neben sproject.exe (Windows-Version), siehe packaging/install_moncapro.*
+INSTALL_SCRIPT = "install_moncapro.bat"
+
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def _has_moncapro(python: str) -> bool:
+    """True, wenn dieser Python-Interpreter moncapro samt MCP-Server importieren kann."""
+    try:
+        result = subprocess.run([python, "-c", "import moncapro.mcp.server"], capture_output=True,
+                                timeout=20, creationflags=_NO_WINDOW)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0
+
+
+def server_command(port: int, frozen: Optional[bool] = None) -> Optional[List[str]]:
+    """Befehl, der einen moncapro-Server (HTTP) auf port startet – None, wenn keiner installiert ist.
+
+    Aus dem Quellcode: bin/mcp_server.* (nutzt die .venv). In der Windows-Version (PyInstaller,
+    sys.frozen) gibt es kein bin/ und keine .venv: dann ein installiertes moncapro-mcp, sonst
+    ein Python mit moncapro (py-Launcher oder python im PATH).
+    """
+    frozen = getattr(sys, "frozen", False) if frozen is None else frozen
+    args = ["--http", "--port", str(port)]
+    if not frozen:
+        if os.name == "nt":
+            return ["cmd", "/c", str(PROJECT_ROOT / "bin" / "mcp_server.bat"), "--port", str(port)]
+        return ["bash", str(PROJECT_ROOT / "bin" / "mcp_server.sh"), "--port", str(port)]
+    exe = shutil.which("moncapro-mcp")
+    if exe:
+        return [exe, *args]
+    for name, extra in (("py", ["-3"]), ("python", []), ("python3", [])):
+        python = shutil.which(name)
+        if python and _has_moncapro(python):
+            return [python, *extra, "-m", "moncapro.mcp", *args]
+    return None
 
 if TYPE_CHECKING:
     from mcp import ClientSession
@@ -117,13 +157,27 @@ class ServerLink:
         return True
 
     def start_server(self) -> None:
-        """Startet bin/mcp_server.* --port als eigenen Prozess (läuft nach GUI-Ende weiter) und verbindet danach."""
+        """Startet den moncapro-Server als eigenen Prozess (läuft nach GUI-Ende weiter) und verbindet danach.
+
+        Ist kein moncapro installiert (nur Windows-Version), erscheint ein Hinweis aufs Installationsskript.
+        """
+        cmd = server_command(self.port)
+        if cmd is None:
+            self.editor._set_status(t("status.server_not_installed"))
+            self.inform(t("dialog.server.not_installed", script=INSTALL_SCRIPT,
+                          folder=Path(sys.executable).parent))
+            return
+        frozen = getattr(sys, "frozen", False)
+        # Windows-Version: Arbeitsordner wie MONCAPRO_WORK; aus dem Quellcode: Projektordner
+        cwd = os.environ.get("PV_WORK", str(PROJECT_ROOT)) if frozen else str(PROJECT_ROOT)
         if os.name == "nt":
-            cmd = ["cmd", "/c", str(PROJECT_ROOT / "bin" / "mcp_server.bat"), "--port", str(self.port)]
-            subprocess.Popen(cmd, cwd=PROJECT_ROOT, creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+            if frozen:
+                # PyInstaller setzt ein DLL-Verzeichnis, das sonst an das fremde Python vererbt wird
+                import ctypes
+                ctypes.windll.kernel32.SetDllDirectoryW(None)
+            subprocess.Popen(cmd, cwd=cwd, creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
         else:
-            cmd = ["bash", str(PROJECT_ROOT / "bin" / "mcp_server.sh"), "--port", str(self.port)]
-            subprocess.Popen(cmd, cwd=PROJECT_ROOT, start_new_session=True,
+            subprocess.Popen(cmd, cwd=cwd, start_new_session=True,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.state = "starting"
         self._start_deadline = time.monotonic() + START_TIMEOUT_S

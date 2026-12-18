@@ -36,8 +36,9 @@ Look at the results without installing anything: [example results](doc/result_ex
 
 **Windows, no Python needed:** download `sproject-windows.zip` from the
 [latest release](https://github.com/mistamichael/sproject/releases/latest), unpack it and run `sproject.exe`
-(working files go to `%LOCALAPPDATA%\sproject`). Build projects with Claude:
-[AI with the Windows version](doc/en/ai-with-windows-version.md) – install `moncapro`, start the server, connect.
+(working files go to `%LOCALAPPDATA%\sproject`). Build projects with Claude or another
+MCP-capable AI assistant: [AI with the Windows version](doc/en/ai-with-windows-version.md) – run
+`install_moncapro.bat`, start the server, connect.
 
 From source: requires Python 3.12 or higher.
 

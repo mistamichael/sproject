@@ -18,7 +18,10 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt pyinstaller
       - run: python -m PyInstaller packaging/sproject.spec --noconfirm --distpath dist --workpath build
-      - run: Compress-Archive -Path dist/sproject -DestinationPath dist/sproject-windows.zip
+      # Installationsskripte für den moncapro-Server neben sproject.exe (doc/de/ki-mit-windows-version.md)
+      - run: |
+          Copy-Item packaging/install_moncapro.bat, packaging/install_moncapro.ps1 dist/sproject/
+          Compress-Archive -Path dist/sproject -DestinationPath dist/sproject-windows.zip
         shell: pwsh
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
