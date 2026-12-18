@@ -67,7 +67,14 @@ Befehl `moncapro-mcp` nicht. Das ist kein Fehler: Nutzen Sie dann überall `py -
 ### 1c. Claude Code installieren
 
 Claude baut das Projekt über Claude Code auf. Sie brauchen dafür ein Claude-Abo oder einen API-Zugang.
-Installieren Sie Claude Code nach der Anleitung von Anthropic und prüfen Sie es mit `claude --version`.
+Installieren Sie Claude Code, zum Beispiel mit winget:
+
+```bat
+winget install Anthropic.ClaudeCode
+```
+
+Weitere Wege und Systemvoraussetzungen: [Claude Code – Einrichtung](https://code.claude.com/docs/de/setup).
+Prüfen Sie danach in einer neuen Eingabeaufforderung mit `claude --version`.
 
 ## 2. Server starten
 

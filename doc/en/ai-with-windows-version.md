@@ -67,7 +67,14 @@ everywhere.
 ### 1c. Install Claude Code
 
 Claude builds the project through Claude Code. You need a Claude subscription or API access.
-Install Claude Code by following Anthropic's instructions and check it with `claude --version`.
+Install Claude Code, for example with winget:
+
+```bat
+winget install Anthropic.ClaudeCode
+```
+
+Other options and system requirements: [Claude Code – setup](https://code.claude.com/docs/en/setup).
+Then check it in a new command prompt with `claude --version`.
 
 ## 2. Start the server
 
