@@ -35,7 +35,12 @@ Ergebnisse ohne Installation ansehen: [Beispielergebnisse](doc/result_examples/R
 
 ## Schnellstart
 
-Voraussetzung: Python 3.12 oder höher.
+**Windows, ohne Python:** `sproject-windows.zip` aus dem
+[neuesten Release](https://github.com/mistamichael/sproject/releases/latest) laden, entpacken und `sproject.exe`
+starten (Arbeitsdateien unter `%LOCALAPPDATA%\sproject`). Projekte mit Claude aufbauen:
+[KI mit der Windows-Version](doc/de/ki-mit-windows-version.md) – `moncapro` installieren, Server starten, verbinden.
+
+Aus dem Quellcode: Python 3.12 oder höher.
 
 sproject ist der Desktop-Editor. Rechenkern, Kommandozeile und MCP-Server stammen aus dem eigenen Paket
 [moncapro](https://github.com/mistamichael/moncapro) und werden automatisch mitinstalliert.
